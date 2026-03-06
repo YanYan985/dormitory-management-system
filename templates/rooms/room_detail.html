@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Room {{ room.room_number }} - Dormitory{% endblock %}
+{% block page_title %}Room Details{% endblock %}
+{% block page_subtitle %}In-depth information for Room {{ room.room_number }} in {{ room.building }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-8" data-aos="fade-up">
+    <!-- Header Card -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 overflow-hidden">
+        <div class="flex flex-col md:flex-row">
+            <!-- Room Image -->
+            <div class="w-full md:w-1/3 h-64 md:h-auto relative overflow-hidden bg-slate-100 dark:bg-gray-800">
+                {% if room.room_image %}
+                    <img src="{{ room.room_image.url }}" class="w-full h-full object-cover" onerror="this.src='{% static 'images/defaults/room_default.png' %}';">
+                {% else %}
+                    <img src="{% static 'images/defaults/room_default.png' %}" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-900 dark:text-white bg-white/20 backdrop-blur-[2px]">
+                        <span class="px-3 py-1 bg-white/80 dark:bg-slate-900/80 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">Preview</span>
+                    </div>
+                {% endif %}
+                <!-- Status Badge -->
+                <div class="absolute top-4 left-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider
+                        {% if room.status == 'available' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400
+                        {% elif room.status == 'full' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400
+                        {% else %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400{% endif %}">
+                        {{ room.get_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Room Info -->
+            <div class="p-8 flex-1">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-1">Room {{ room.room_number }}</h2>
+                        <p class="text-slate-500 dark:text-gray-400 flex items-center gap-2">
+                            <i class="fa-solid fa-building"></i> {{ room.building }}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-slate-500 dark:text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Monthly Price</p>
+                        <p class="text-2xl font-bold text-primary-600 dark:text-primary-400">{{ room.price|floatformat:0 }}₫</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 py-6 border-y border-slate-100 dark:border-gray-800">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Capacity</p>
+                        <p class="text-lg font-bold text-slate-900 dark:text-white">{{ room.capacity }} <span class="text-sm font-normal text-slate-500">Beds</span></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Occupied</p>
+                        <p class="text-lg font-bold text-slate-900 dark:text-white">{{ registrations.count }} <span class="text-sm font-normal text-slate-500">Students</span></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Available</p>
+                        <p class="text-lg font-bold text-emerald-600 dark:text-emerald-400">{{ available_beds }} <span class="text-sm font-normal text-slate-500">Beds</span></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Type</p>
+                        <p class="text-lg font-bold text-slate-900 dark:text-white">Dormitory</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex gap-3">
+                    {% if user.role == 'admin' %}
+                        <a href="{% url 'rooms:room_update' room.id %}" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-slate-900 dark:text-white rounded-xl font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Room
+                        </a>
+                    {% endif %}
+                    {% if room.status == 'available' %}
+                        <a href="{% url 'registrations:registration_apply' %}?room={{ room.id }}" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-bold transition shadow-lg shadow-primary-500/30 flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Register Now
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Occupants -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 dark:border-gray-800 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Current Occupants</h3>
+            <span class="px-2.5 py-1 bg-slate-100 dark:bg-gray-800 rounded-lg text-xs font-bold text-slate-600 dark:text-gray-400">
+                {{ registrations.count }} Confirmed
+            </span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 dark:bg-gray-800/50">
+                    <tr>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-gray-400 uppercase">Student</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-gray-400 uppercase">Code</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-gray-400 uppercase text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-gray-800">
+                    {% for reg in registrations %}
+                        <tr class="hover:bg-slate-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center border border-slate-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                                        {% if reg.student.avatar %}
+                                            <img src="{{ reg.student.avatar.url }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                            <img src="{% if reg.student.gender == 'female' %}{% static 'images/defaults/default_avatar_female.png' %}{% else %}{% static 'images/defaults/default_avatar_male.png' %}{% endif %}" class="w-full h-full object-cover">
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ reg.student.name }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-500 dark:text-gray-400">{{ reg.student.student_code }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <a href="{% url 'students:student_list' %}?q={{ reg.student.student_code }}" class="text-primary-600 dark:text-primary-400 hover:underline text-xs font-bold">View Profile</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="px-6 py-12 text-center text-slate-500 dark:text-gray-500">
+                                <i class="fa-solid fa-users-slash text-3xl mb-3 opacity-20"></i>
+                                <p>No confirmed students in this room yet.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% load static %}
+<header class="h-16 px-4 lg:px-8 border-b border-slate-200 dark:border-gray-800 bg-white/70 dark:bg-gray-900/70 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between transition-colors duration-200">
+    <!-- Left side: Mobile Toggle & Page Title -->
+    <div class="flex items-center gap-4">
+        <button 
+            @click="sidebarOpen = !sidebarOpen" 
+            class="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors focus:ring-2 focus:ring-primary-500"
+        >
+            <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        
+        <div>
+            <h1 class="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                {% block page_title %}Overview{% endblock %}
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-gray-400 hidden sm:block">
+                {% block page_subtitle %}Welcome back to Dormitory Manager{% endblock %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Right side: Search, Actions, Profile -->
+    <div class="flex items-center gap-2 sm:gap-4">
+        <!-- Global Search -->
+        <form action="{% url 'students:student_list' %}" method="get" class="hidden md:block relative group">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 group-focus-within:text-primary-500 transition-colors">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <input type="text" name="q" value="{{ request.GET.q }}"
+                   class="block w-64 pl-10 pr-4 py-2 text-sm text-slate-900 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-full focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:text-white dark:placeholder-gray-400 transition-all focus:w-72" 
+                   placeholder="Search students...">
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <span class="text-[10px] text-slate-400 dark:text-gray-500 font-semibold border border-slate-200 dark:border-gray-700 rounded px-1.5 py-0.5 pb-1">⌘K</span>
+            </div>
+        </form>
+
+        <div class="h-6 w-px bg-slate-200 dark:bg-gray-800 hidden sm:block mx-1"></div>
+
+        <!-- Dark Mode Toggle -->
+        <button 
+            @click="darkMode = !darkMode"
+            class="p-2 text-slate-500 hover:text-amber-500 dark:text-gray-400 dark:hover:text-amber-400 rounded-full hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors relative"
+            title="Toggle Dark Mode"
+        >
+            <i class="fa-solid fa-sun text-lg dark:hidden"></i>
+            <i class="fa-solid fa-moon text-lg hidden dark:block"></i>
+        </button>
+
+        <!-- Notifications -->
+        <div class="relative" x-data="{ open: false }" @click.away="open = false">
+            <button 
+                @click="open = !open"
+                class="p-2 text-slate-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 rounded-full hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors relative"
+            >
+                <i class="fa-regular fa-bell text-lg"></i>
+                {% if unread_notifications_count > 0 %}
+                <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 rounded-full ring-2 ring-white dark:ring-gray-900 text-[10px] text-white flex items-center justify-center font-bold">
+                    {{ unread_notifications_count }}
+                </span>
+                {% endif %}
+            </button>
+
+            <!-- Dropdown -->
+            <div 
+                x-show="open" 
+                x-transition:enter="transition ease-out duration-100"
+                x-transition:enter-start="transform opacity-0 scale-95"
+                x-transition:enter-end="transform opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-75"
+                x-transition:leave-start="transform opacity-100 scale-100"
+                x-transition:leave-end="transform opacity-0 scale-95"
+                class="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-slate-100 dark:border-gray-800 ring- black ring-opacity-5 focus:outline-none z-50 overflow-hidden"
+                style="display: none;"
+            >
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-gray-800 flex justify-between items-center bg-slate-50/50 dark:bg-gray-800/50">
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white">Notifications</p>
+                    {% if unread_notifications_count > 0 %}
+                    <a href="#" class="text-xs text-primary-600 dark:text-primary-400 hover:underline">Mark all read</a>
+                    {% endif %}
+                </div>
+                <div class="max-h-80 overflow-y-auto">
+                    {% for notification in recent_notifications %}
+                    <a href="{% url 'users:notifications' %}" class="flex px-4 py-3 hover:bg-slate-50 dark:hover:bg-gray-800/50 transition-colors border-b border-slate-100 dark:border-gray-800/50 last:border-0 relative">
+                        {% if not notification.is_read %}
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-500"></div>
+                        {% endif %}
+                        <div class="flex-shrink-0">
+                            <div class="w-8 h-8 rounded-full {% if 'Payment' in notification.title %}bg-blue-100 text-blue-600{% elif 'Registration' in notification.title %}bg-emerald-100 text-emerald-600{% else %}bg-slate-100 text-slate-600{% endif %} dark:bg-gray-900 flex items-center justify-center">
+                                {% if 'Payment' in notification.title %}
+                                    <i class="fa-solid fa-receipt text-[10px]"></i>
+                                {% elif 'Registration' in notification.title %}
+                                    <i class="fa-solid fa-check text-[10px]"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-bell text-[10px]"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="w-full pl-3">
+                            <div class="text-slate-500 dark:text-gray-400 text-[13px] mb-1">
+                                <span class="font-semibold text-slate-900 dark:text-white">{{ notification.title }}</span>
+                                {{ notification.message|truncatechars:60 }}
+                            </div>
+                            <div class="text-[10px] text-slate-400 dark:text-gray-500 mt-1">{{ notification.created_at|timesince }} ago</div>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="px-4 py-6 text-center text-slate-500 dark:text-gray-400 text-sm">
+                        No new notifications
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'users:notifications' %}" class="block py-2 text-sm font-medium text-center text-slate-900 bg-slate-50 hover:bg-slate-100 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 transition-colors">
+                    View all
+                </a>
+            </div>
+        </div>
+
+    </div>
+</header>

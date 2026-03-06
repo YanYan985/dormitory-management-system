@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Dormitory{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block page_subtitle %}System overview and quick management actions{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" data-aos="fade-down" data-aos-duration="600">
+        <!-- Quick Action Card 1 -->
+        <a href="{% url 'students:student_list' %}" class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 group hover:border-primary-500 hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-primary-50 to-indigo-50 dark:from-primary-900/10 dark:to-indigo-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-4 z-10">
+                <i class="fa-solid fa-user-graduate text-lg"></i>
+            </div>
+            <div class="z-10 mt-auto">
+                <h5 class="text-sm font-bold text-slate-900 dark:text-white">Manage Students</h5>
+                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">View & edit records</p>
+            </div>
+        </a>
+
+        <!-- Quick Action Card 2 -->
+        <a href="{% url 'rooms:room_admin_list' %}" class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 group hover:border-emerald-500 hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/10 dark:to-teal-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 z-10">
+                <i class="fa-solid fa-house-chimney text-lg"></i>
+            </div>
+            <div class="z-10 mt-auto">
+                <h5 class="text-sm font-bold text-slate-900 dark:text-white">Manage Rooms</h5>
+                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Capacity & features</p>
+            </div>
+        </a>
+
+        <!-- Quick Action Card 3 -->
+        <a href="{% url 'registrations:admin_registration_list' %}" class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 group hover:border-amber-500 hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-4 z-10">
+                <i class="fa-solid fa-clipboard-check text-lg"></i>
+            </div>
+            <div class="z-10 mt-auto">
+                <h5 class="text-sm font-bold text-slate-900 dark:text-white">Review Registrations</h5>
+                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Approve stay requests</p>
+            </div>
+        </a>
+
+        <!-- Quick Action Card 4 -->
+        <a href="{% url 'payments:admin_payment_list' %}" class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 group hover:border-purple-500 hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between min-h-[140px]">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/10 dark:to-pink-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 mb-4 z-10">
+                <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+            </div>
+            <div class="z-10 mt-auto">
+                <h5 class="text-sm font-bold text-slate-900 dark:text-white">Manage Payments</h5>
+                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Track rent & invoices</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" data-aos="fade-up" data-aos-duration="600" data-aos-delay="150">
+        
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 flex flex-col">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Students per Room Allocation</h3>
+            <div class="flex-1 min-h-[300px] relative">
+                <canvas id="studentsPerRoomChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 flex flex-col">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Revenue Trend (Months)</h3>
+            <div class="flex-1 min-h-[300px] relative">
+                <canvas id="revenuePerMonthChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // System hooks ready for API injection
+    console.log("Admin Dashboard Chart Context Initialized");
+    /*
+        The actual render functions will hook here once the API exposes admin_stats.
+    */
+</script>
+{% endblock %}

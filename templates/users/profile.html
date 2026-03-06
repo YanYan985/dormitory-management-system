@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ cá nhân - Dormitory{% endblock %}
+{% block page_title %}Account Profile{% endblock %}
+{% block page_subtitle %}Manage your personal details and contact information{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto" data-aos="fade-up">
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="md:col-span-1 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Profile Details</h3>
+            <p class="text-sm text-slate-500 dark:text-gray-400">
+                Update your account details and personal information here. Keep this up-to-date so we can reach you easily.
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="md:col-span-2 bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 md:p-8">
+            <form method="post" class="space-y-6" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="space-y-6" x-data="{ photoPreview: '{% if user.avatar %}{{ user.avatar.url }}{% endif %}' }">
+                    <!-- Modern Clickable Avatar -->
+                    <div class="flex items-center gap-5 p-4 bg-slate-50 dark:bg-gray-800/50 rounded-2xl border border-slate-200 dark:border-gray-700">
+                        <label class="relative group cursor-pointer shrink-0">
+                            <div class="w-20 h-20 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center text-slate-400 overflow-hidden border-2 border-primary-500 shadow-md group-hover:border-primary-400 transition-all">
+                                <template x-if="photoPreview">
+                                    <img :src="photoPreview" class="w-full h-full object-cover group-hover:opacity-75 transition-opacity">
+                                </template>
+                                <template x-if="!photoPreview">
+                                    <i class="fa-solid fa-user text-3xl group-hover:scale-110 transition-transform"></i>
+                                </template>
+                                <!-- Hover Overlay -->
+                                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fa-solid fa-camera text-white text-lg"></i>
+                                </div>
+                            </div>
+                            <input type="file" name="avatar" class="hidden" 
+                                @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => photoPreview = e.target.result; reader.readAsDataURL(file); }">
+                        </label>
+                        <div>
+                            <h4 class="text-base font-bold text-slate-900 dark:text-white">{{ user.username }}</h4>
+                            <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5 capitalize">
+                                {{ user.role|default:"Administrator" }}
+                            </p>
+                            <p class="text-[10px] text-primary-500 font-semibold mt-1.5 uppercase tracking-wider">Click photo to change</p>
+                        </div>
+                    </div>
+
+                    {% for field in form %}
+                        {% if field.name != 'avatar' %}
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide mb-2">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-xs text-red-500 mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="pt-6 mt-6 border-t border-slate-100 dark:border-gray-800 flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 border border-transparent rounded-xl shadow-sm shadow-primary-500/30 transition">
+                        Lưu thay đổi 
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add Tailwind classes directly to rendered Django fields
+    document.addEventListener("DOMContentLoaded", () => {
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="number"], select, textarea');
+        inputs.forEach(input => {
+            input.classList.add(
+                "block", "w-full", "px-4", "py-2.5", "text-sm", "text-slate-900", "bg-slate-50", "border", "border-slate-200", "rounded-xl", 
+                "focus:ring-2", "focus:ring-primary-500/50", "focus:border-primary-500", "dark:bg-gray-800", "dark:border-gray-700", 
+                "dark:text-white", "dark:placeholder-gray-400", "transition-colors", "shadow-sm"
+            );
+        });
+    });
+</script>
+{% endblock %}

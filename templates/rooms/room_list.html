@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Rooms - Dormitory{% endblock %}
+{% block page_title %}Rooms Directory{% endblock %}
+{% block page_subtitle %}Manage all dormitory rooms and current availability{% endblock %}
+
+{% block content %}
+<!-- Top Toolbar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6" data-aos="fade-down">
+  <!-- Filters Form -->
+  <form method="get" class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+    <!-- Search Input -->
+    <div class="relative group flex-1 md:flex-none">
+      <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 group-focus-within:text-primary-500 transition-colors">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <input type="text" name="q" value="{{ query }}"
+             class="block w-full md:w-48 pl-10 pr-4 py-2 text-sm font-medium text-slate-900 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:text-white dark:placeholder-gray-400 transition-shadow shadow-sm"
+             placeholder="Search room, building...">
+    </div>
+
+    <!-- Building Filter -->
+    <div class="relative group">
+      <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 group-focus-within:text-primary-500 transition-colors">
+        <i class="fa-solid fa-building"></i>
+      </div>
+      <input type="text" name="building" value="{{ building }}"
+             class="block w-32 pl-9 pr-3 py-2 text-sm font-medium text-slate-900 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:text-white dark:placeholder-gray-400 transition-shadow shadow-sm"
+             placeholder="Building">
+    </div>
+
+    <!-- Sort Dropdown -->
+    <div class="relative">
+      <select name="sort"
+              class="block w-36 pl-3 pr-8 py-2 text-sm font-medium text-slate-900 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:text-white cursor-pointer appearance-none shadow-sm">
+        <option value="price" {% if sort == 'price' %}selected{% endif %}>Sort: Price Low-High</option>
+        <option value="-price" {% if sort == '-price' %}selected{% endif %}>Sort: Price High-Low</option>
+      </select>
+    </div>
+
+    <!-- Filter Button -->
+    <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl transition-colors shadow-sm focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 dark:focus:ring-offset-gray-900">
+      <i class="fa-solid fa-filter text-xs"></i> Apply
+    </button>
+    {% if query or building or sort %}
+    <a href="{% url 'rooms:room_list' %}" class="px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white transition-colors">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Add Room Button -->
+  {% if user.role == 'admin' %}
+  <a href="{% url 'rooms:room_create' %}" class="flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-200 border border-slate-200 dark:border-gray-700 hover:bg-slate-50 dark:hover:bg-gray-800 text-sm font-semibold rounded-xl transition-colors shadow-sm">
+    <i class="fa-solid fa-plus font-bold"></i> New Room
+  </a>
+  {% endif %}
+</div>
+
+<!-- Rooms Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  {% for room in page_obj %}
+    <!-- Room Card -->
+    <div class="group bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden relative" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}00">
+      
+      <!-- Card Header bg -->
+      <div class="h-24 bg-gradient-to-r from-slate-100 to-slate-50 dark:from-gray-800 dark:to-gray-800/50 p-5 relative border-b border-slate-100 dark:border-gray-800 flex justify-between items-start">
+        <div class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm p-2 rounded-xl border border-white/50 dark:border-gray-700/50 shadow-sm inline-flex items-center justify-center w-12 h-12 relative z-10 transition-transform group-hover:scale-110 duration-300">
+          <i class="fa-solid fa-bed text-primary-500 text-xl"></i>
+        </div>
+        
+        <!-- Status Badge -->
+        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider shadow-sm z-10 border
+                     {% if room.status == 'available' %}bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50
+                     {% elif room.status == 'full' %}bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800/50
+                     {% else %}bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/50{% endif %}">
+          <span class="w-1.5 h-1.5 rounded-full {% if room.status == 'available' %}bg-emerald-500{% elif room.status == 'full' %}bg-red-500{% else %}bg-amber-500{% endif %} mt-px animate-pulse"></span>
+          {{ room.get_status_display }}
+        </span>
+        
+        <!-- Decoration graphic -->
+        <div class="absolute -right-6 -bottom-6 opacity-5 dark:opacity-[0.02] transform rotate-12 transition-transform group-hover:rotate-0 group-hover:scale-110 duration-500">
+          <i class="fa-solid fa-building text-9xl"></i>
+        </div>
+      </div>
+
+      <!-- Card Body -->
+      <div class="p-5 flex-1 flex flex-col relative z-20 bg-white dark:bg-gray-900">
+        <div class="mb-4">
+          <div class="flex items-center gap-2 mb-1">
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Room {{ room.room_number }}</h3>
+          </div>
+          <p class="text-sm font-medium text-slate-500 dark:text-gray-400 flex items-center gap-1.5">
+            <i class="fa-regular fa-building text-slate-400"></i> Building {{ room.building }}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-5 mt-auto">
+          <div class="bg-slate-50 dark:bg-gray-800/50 rounded-xl p-3 border border-slate-100 dark:border-gray-800">
+            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Capacity</p>
+            <p class="text-sm font-bold text-slate-700 dark:text-gray-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-users text-primary-500 opacity-70"></i> {{ room.capacity }} pax
+            </p>
+          </div>
+          <div class="bg-slate-50 dark:bg-gray-800/50 rounded-xl p-3 border border-slate-100 dark:border-gray-800">
+            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Occupied</p>
+            <p class="text-sm font-bold text-slate-700 dark:text-gray-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-check text-emerald-500 opacity-70"></i> {{ room.current_occupancy }} / {{ room.capacity }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Price & Action -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-gray-800 mt-auto">
+          <div>
+            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Price / Month</p>
+            <p class="text-base font-bold text-primary-600 dark:text-primary-400">{{ room.price }} ₫</p>
+          </div>
+          <a href="{% url 'rooms:room_detail' room.id %}" class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-50 hover:bg-primary-50 text-slate-400 hover:text-primary-600 dark:bg-gray-800 dark:hover:bg-primary-900/30 dark:hover:text-primary-400 transition-colors border border-slate-200 dark:border-gray-700 tooltip" title="View details">
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-span-full py-16 text-center bg-white dark:bg-gray-900 rounded-2xl border border-dashed border-slate-300 dark:border-gray-700" data-aos="fade-up">
+      <div class="w-16 h-16 bg-slate-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400 dark:text-gray-500">
+        <i class="fa-solid fa-house-chimney-crack text-2xl"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No rooms found</h3>
+      <p class="text-sm text-slate-500 dark:text-gray-400 max-w-sm mx-auto">We couldn't find any rooms matching your search criteria. Try adjusting your filters.</p>
+      <a href="{% url 'rooms:room_list' %}" class="inline-flex items-center justify-center gap-2 mt-4 px-4 py-2 bg-white dark:bg-gray-800 text-sm font-medium text-slate-700 dark:text-gray-300 border border-slate-200 dark:border-gray-700 rounded-xl shadow-sm hover:bg-slate-50 dark:hover:bg-gray-700 transition">
+        <i class="fa-solid fa-rotate-right text-xs"></i> Reset Filters
+      </a>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination (could be extracted to a component later) -->
+{% if is_paginated %}
+<div class="mt-8 flex justify-center" data-aos="fade-in" data-aos-delay="200">
+  <nav class="flex items-center gap-1 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 p-1 rounded-xl shadow-sm">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if building %}&building={{ building }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 rounded-lg transition-colors">Prev</a>
+    {% endif %}
+    
+    <span class="px-4 py-1.5 text-sm font-bold text-white bg-primary-600 rounded-lg">
+      {{ page_obj.number }}
+    </span>
+    
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if building %}&building={{ building }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 rounded-lg transition-colors">Next</a>
+    {% endif %}
+  </nav>
+</div>
+{% endif %}
+
+{% endblock %}
+

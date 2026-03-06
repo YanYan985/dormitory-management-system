@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Dormitory{% endblock %}
+{% block page_title %}Student Portal{% endblock %}
+{% block page_subtitle %}Welcome back, {{ user.get_full_name|default:user.username }}!{% endblock %}
+
+{% block content %}
+<div class="space-y-6" data-aos="fade-up">
+
+    <!-- Greeting Section -->
+    <div class="bg-gradient-to-r from-primary-600 to-indigo-600 rounded-2xl shadow-md p-6 sm:p-8 text-white relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+        <div class="absolute right-20 bottom-0 w-32 h-32 bg-white opacity-10 rounded-full -mb-10 pointer-events-none"></div>
+        
+        <div class="relative z-10">
+            <h2 class="text-2xl font-bold mb-2">Hello, {{ user.get_full_name|default:user.username }}! 👋</h2>
+            <p class="text-primary-100 max-w-xl text-sm leading-relaxed">Here you can quickly navigate to browse available rooms, check your registration application status, or review your historical rent payments.</p>
+        </div>
+    </div>
+
+    <!-- Quick Access Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+        
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 flex flex-col group hover:border-primary-500 transition-colors">
+            <div class="w-12 h-12 rounded-xl bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-5 group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                <i class="fa-solid fa-door-open text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Browse Rooms</h3>
+            <p class="text-sm text-slate-500 dark:text-gray-400 mb-6 flex-1">View our catalog of modern dormitory rooms, check capacities, and find your next home.</p>
+            <a href="{% url 'rooms:room_list' %}" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors group-hover:bg-primary-50 group-hover:text-primary-700 group-hover:border-primary-200 dark:group-hover:bg-primary-900/20 dark:group-hover:text-primary-400 dark:group-hover:border-primary-800">
+                Explore Rooms <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 flex flex-col group hover:border-emerald-500 transition-colors">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                <i class="fa-solid fa-list-check text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">My Applications</h3>
+            <p class="text-sm text-slate-500 dark:text-gray-400 mb-6 flex-1">Check the approval status of your room registrations and stay requests.</p>
+            <a href="{% url 'registrations:my_registrations' %}" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700 group-hover:border-emerald-200 dark:group-hover:bg-emerald-900/20 dark:group-hover:text-emerald-400 dark:group-hover:border-emerald-800">
+                View Status <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 flex flex-col group hover:border-amber-500 transition-colors">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                <i class="fa-solid fa-receipt text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">My Payments</h3>
+            <p class="text-sm text-slate-500 dark:text-gray-400 mb-6 flex-1">Review your historical invoices, rent receipts, and submit new payment proofs.</p>
+            <a href="{% url 'payments:my_payments' %}" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors group-hover:bg-amber-50 group-hover:text-amber-700 group-hover:border-amber-200 dark:group-hover:bg-amber-900/20 dark:group-hover:text-amber-400 dark:group-hover:border-amber-800">
+                Billing Dashboard <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

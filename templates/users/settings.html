@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Dormitory{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block page_subtitle %}Manage your preferences and system configurations{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto" data-aos="fade-up" x-data="{ activeTab: '{{ active_tab|default:'account' }}', theme: localStorage.getItem('theme') || 'system' }">
+
+    <!-- Settings Navigation (Tabs) -->
+    <div class="border-b border-slate-200 dark:border-gray-800 mb-6 flex overflow-x-auto custom-scrollbar">
+        <button @click="activeTab = 'account'" :class="activeTab === 'account' ? 'text-primary-600 border-primary-600 dark:text-primary-500 dark:border-primary-500' : 'border-transparent hover:text-slate-600 hover:border-slate-300 dark:hover:text-gray-300'" class="inline-flex items-center gap-2 p-4 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-user"></i> Account
+        </button>
+        <button @click="activeTab = 'notifications'" :class="activeTab === 'notifications' ? 'text-primary-600 border-primary-600 dark:text-primary-500 dark:border-primary-500' : 'border-transparent hover:text-slate-600 hover:border-slate-300 dark:hover:text-gray-300'" class="inline-flex items-center gap-2 p-4 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-bell"></i> Notifications
+        </button>
+        <button @click="activeTab = 'security'" :class="activeTab === 'security' ? 'text-primary-600 border-primary-600 dark:text-primary-500 dark:border-primary-500' : 'border-transparent hover:text-slate-600 hover:border-slate-300 dark:hover:text-gray-300'" class="inline-flex items-center gap-2 p-4 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-shield-halved"></i> Security
+        </button>
+        <button @click="activeTab = 'appearance'" :class="activeTab === 'appearance' ? 'text-primary-600 border-primary-600 dark:text-primary-500 dark:border-primary-500' : 'border-transparent hover:text-slate-600 hover:border-slate-300 dark:hover:text-gray-300'" class="inline-flex items-center gap-2 p-4 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-palette"></i> Appearance
+        </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Sidebar settings info changing based on tab -->
+        <div class="md:col-span-1 space-y-4">
+            <template x-if="activeTab === 'account'">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Account Information</h3>
+                    <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                        Update your account details, profile picture, and personal information here. This information will be visible to administrators.
+                    </p>
+                </div>
+            </template>
+            <template x-if="activeTab === 'notifications'">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Notification Preferences</h3>
+                    <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                        Choose what we notify you about. We promise not to spam your inbox.
+                    </p>
+                </div>
+            </template>
+            <template x-if="activeTab === 'security'">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Security Settings</h3>
+                    <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                        Update your password and secure your account. We recommend a strong, unique password.
+                    </p>
+                </div>
+            </template>
+            <template x-if="activeTab === 'appearance'">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Appearance Settings</h3>
+                    <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                        Customize the look and feel of the dashboard. Switch between light and dark themes.
+                    </p>
+                </div>
+            </template>
+        </div>
+
+        <!-- Form Cards -->
+        <div class="md:col-span-2 relative">
+            
+            <!-- Account Form -->
+            <div x-show="activeTab === 'account'" style="display: none;" x-transition.opacity.duration.300ms class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 md:p-8">
+                <form method="POST" class="space-y-6" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="active_tab" value="account">
+                    <input type="hidden" name="update_profile" value="1">
+                    
+                    <div class="space-y-6" x-data="{ photoPreview: '{% if user.avatar %}{{ user.avatar.url }}{% endif %}' }">
+                        <!-- Modern Clickable Avatar -->
+                        <div class="flex items-center gap-5 p-4 bg-slate-50 dark:bg-gray-800/50 rounded-2xl border border-slate-200 dark:border-gray-700">
+                            <label class="relative group cursor-pointer shrink-0">
+                                <div class="w-20 h-20 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center text-slate-400 overflow-hidden border-2 border-primary-500 shadow-md group-hover:border-primary-400 transition-all">
+                                    <template x-if="photoPreview">
+                                        <img :src="photoPreview" class="w-full h-full object-cover group-hover:opacity-75 transition-opacity">
+                                    </template>
+                                    <template x-if="!photoPreview">
+                                        <i class="fa-solid fa-user text-3xl group-hover:scale-110 transition-transform"></i>
+                                    </template>
+                                    <!-- Hover Overlay -->
+                                    <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <i class="fa-solid fa-camera text-white text-lg"></i>
+                                    </div>
+                                </div>
+                                <input type="file" name="avatar" class="hidden" 
+                                    @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => photoPreview = e.target.result; reader.readAsDataURL(file); }">
+                            </label>
+                            <div>
+                                <h4 class="text-base font-bold text-slate-900 dark:text-white">{{ user.username }}</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5 capitalize">
+                                    {{ user.role|default:"Administrator" }}
+                                </p>
+                                <p class="text-[10px] text-primary-500 font-semibold mt-1.5 uppercase tracking-wider">Click photo to change</p>
+                            </div>
+                        </div>
+
+                        {% for field in profile_form %}
+                            {% if field.name != 'avatar' %}
+                            <div class="relative">
+                                <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-xs text-red-500 mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-gray-800 flex justify-end">
+                        <button type="submit" class="px-6 py-2.5 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 border border-transparent rounded-xl shadow-sm shadow-primary-500/30 transition">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Notifications Form -->
+            <div x-show="activeTab === 'notifications'" style="display: none;" x-transition.opacity.duration.300ms class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 md:p-8">
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+                    <input type="hidden" name="active_tab" value="notifications">
+                    <input type="hidden" name="update_notifications" value="1">
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between py-3 border-b border-slate-100 dark:border-gray-800">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Email Alerts</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Receive notifications via email for important system events.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="email_alerts" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between py-3 border-b border-slate-100 dark:border-gray-800">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Payment Reminders</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Get reminded when rent is due.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="payment_reminders" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-gray-800 flex justify-end">
+                        <button type="submit" class="px-6 py-2.5 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 border border-transparent rounded-xl shadow-sm shadow-primary-500/30 transition">
+                            Save Preferences
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Security Form -->
+            <div x-show="activeTab === 'security'" style="display: none;" x-transition.opacity.duration.300ms class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 md:p-8">
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+                    <input type="hidden" name="active_tab" value="security">
+                    <input type="hidden" name="change_password" value="1">
+                    
+                    <div class="space-y-4">
+                        {% for field in password_form %}
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-xs text-red-500 mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                            {% if field.help_text %}
+                                <p class="text-[10px] text-slate-400 mt-1">{{ field.help_text|safe }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-gray-800 flex justify-end">
+                        <button type="submit" class="px-6 py-2.5 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 border border-transparent rounded-xl shadow-sm shadow-primary-500/30 transition">
+                            Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Appearance Form -->
+            <div x-show="activeTab === 'appearance'" style="display: none;" x-transition.opacity.duration.300ms class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-6 md:p-8">
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Theme Preference</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            
+                            <!-- Light Mode Select -->
+                            <button @click="darkMode = false; localStorage.setItem('theme', 'light'); theme = 'light'" 
+                                    :class="theme === 'light' ? 'border-primary-500 ring-2 ring-primary-500/30' : 'border-slate-200 dark:border-gray-700'"
+                                    class="relative rounded-2xl border-2 p-4 text-center hover:bg-slate-50 dark:hover:bg-gray-800 transition-all flex flex-col items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-sun text-xl"></i>
+                                </div>
+                                <span class="font-bold text-sm text-slate-700 dark:text-gray-300">Light</span>
+                            </button>
+                            
+                            <!-- Dark Mode Select -->
+                            <button @click="darkMode = true; localStorage.setItem('theme', 'dark'); theme = 'dark'" 
+                                    :class="theme === 'dark' ? 'border-primary-500 ring-2 ring-primary-500/30' : 'border-slate-200 dark:border-gray-700'"
+                                    class="relative rounded-2xl border-2 p-4 text-center hover:bg-slate-50 dark:hover:bg-gray-800 transition-all flex flex-col items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-indigo-900 text-indigo-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-moon text-xl"></i>
+                                </div>
+                                <span class="font-bold text-sm text-slate-700 dark:text-gray-300">Dark</span>
+                            </button>
+
+                            <!-- System Auto Select -->
+                            <button @click="if(window.matchMedia('(prefers-color-scheme: dark)').matches){darkMode=true}else{darkMode=false}; localStorage.removeItem('theme'); theme = 'system'" 
+                                    :class="theme === 'system' ? 'border-primary-500 ring-2 ring-primary-500/30' : 'border-slate-200 dark:border-gray-700'"
+                                    class="relative rounded-2xl border-2 p-4 text-center hover:bg-slate-50 dark:hover:bg-gray-800 transition-all flex flex-col items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-gray-800 text-slate-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-desktop text-xl"></i>
+                                </div>
+                                <span class="font-bold text-sm text-slate-700 dark:text-gray-300">System</span>
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 dark:border-gray-800">
+                        <p class="text-xs text-slate-500 dark:text-gray-400">
+                            Appearance settings are saved automatically to your device.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add Tailwind classes directly to rendered Django fields
+    document.addEventListener("DOMContentLoaded", () => {
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea');
+        inputs.forEach(input => {
+            input.classList.add(
+                "block", "w-full", "px-4", "py-2.5", "text-sm", "text-slate-900", "bg-slate-50", "border", "border-slate-200", "rounded-xl", 
+                "focus:ring-2", "focus:ring-primary-500/50", "focus:border-primary-500", "dark:bg-gray-800", "dark:border-gray-700", 
+                "dark:text-white", "dark:placeholder-gray-400", "transition-colors", "shadow-sm"
+            );
+        });
+    });
+</script>
+{% endblock %}

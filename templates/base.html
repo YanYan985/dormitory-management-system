@@ -1,0 +1,261 @@
+{% load static %}
+<!doctype html>
+<html lang="en" class="h-full antialiased" x-data="{ darkMode: localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches), sidebarOpen: false }"
+    :class="{ 'dark': darkMode }">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dormitory Management{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}">
+    <link rel="shortcut icon" href="{% static 'images/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}">
+
+    <!-- Meta Tags -->
+    <meta name="description" content="Professional Dormitory Management System">
+    <meta property="og:title" content="Dormitory Management System">
+    <meta property="og:description" content="A modern solution for student residence management.">
+    <meta property="og:image" content="{% static 'images/favicon.png' %}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Flowbite -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+
+    <!-- Notyf CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { "50": "#eff6ff", "100": "#dbeafe", "200": "#bfdbfe", "300": "#93c5fd", "400": "#60a5fa", "500": "#3b82f6", "600": "#2563eb", "700": "#1d4ed8", "800": "#1e40af", "900": "#1e3a8a", "950": "#172554" }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for a cleaner SaaS look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        [x-cloak] {
+            display: none !important;
+        }
+
+        /* Global Loader Styles */
+        #global-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #f8fafc; /* slate-50 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .dark #global-loader {
+            background: #030712; /* gray-950 */
+        }
+
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .dark .spinner {
+            border-color: #1f2937;
+            border-top-color: #3b82f6;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body
+    class="h-full bg-slate-50 text-slate-800 dark:bg-gray-950 dark:text-gray-100 font-sans transition-colors duration-200 overflow-hidden text-sm">
+
+    <!-- Global Page Loader -->
+    <div id="global-loader">
+        <div class="loader-content">
+            <div class="spinner shadow-lg shadow-primary-500/20"></div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-[0.2em] animate-pulse">Loading System</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen bg-slate-50 dark:bg-gray-950">
+        {% if user.is_authenticated %}
+        <!-- Sidebar Component -->
+        {% include 'components/sidebar.html' %}
+        {% endif %}
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300">
+            {% if user.is_authenticated %}
+            <!-- Navbar Component -->
+            {% include 'components/navbar.html' %}
+            {% endif %}
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-gray-950 p-4 lg:p-8" scroll-region>
+
+                <!-- Legacy messages removed, handled by Notyf -->
+
+                {% block content %}{% endblock %}
+
+            </main>
+
+            <!-- Footer -->
+            <footer class="mt-auto border-t border-slate-200 dark:border-gray-800 py-3 px-4 lg:px-8 bg-white dark:bg-gray-900 z-10 shrink-0">
+                <div class="flex justify-between items-center text-xs text-slate-500 dark:text-gray-400">
+                    <p>Dormitory Management System &copy; {% now "Y" %}</p>
+                    <p>Designed with <em>@maiychrus25 </em> <i class="fa-solid fa-heart text-red-500"></i> for efficiency.</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- AOS Initialization -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AOS.init({
+                once: true,
+                offset: 50,
+                duration: 400,
+                easing: 'ease-out-cubic',
+            });
+        });
+    </script>
+
+    <!-- Flowbite JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+
+    <!-- Notyf JS -->
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script>
+        // Initialize Notyf
+        const notyf = new Notyf({
+            duration: 2500,
+            position: { x: 'right', y: 'top' },
+            ripple: true,
+            dismissible: true,
+            types: [
+                {
+                    type: 'success',
+                    background: '#059669', // emerald-600
+                    icon: { className: 'fa-solid fa-circle-check', tagName: 'i', color: 'white' }
+                },
+                {
+                    type: 'error',
+                    background: '#e11d48', // rose-600
+                    icon: { className: 'fa-solid fa-circle-exclamation', tagName: 'i', color: 'white' }
+                },
+                {
+                    type: 'warning',
+                    background: '#d97706', // amber-600
+                    icon: { className: 'fa-solid fa-bell', tagName: 'i', color: 'white' }
+                },
+                {
+                    type: 'info',
+                    background: '#2563eb', // primary-600
+                    icon: { className: 'fa-solid fa-circle-info', tagName: 'i', color: 'white' }
+                }
+            ]
+        });
+
+        // Trigger notifications for Django messages
+        document.addEventListener('DOMContentLoaded', () => {
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                        notyf.success("{{ message|escapejs }}");
+                    {% elif message.tags == 'error' %}
+                        notyf.error("{{ message|escapejs }}");
+                    {% elif message.tags == 'warning' %}
+                        notyf.open({ type: 'warning', message: "{{ message|escapejs }}" });
+                    {% else %}
+                        notyf.open({ type: 'info', message: "{{ message|escapejs }}" });
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+    <!-- Page Loader Script -->
+    <script>
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('global-loader');
+            setTimeout(() => {
+                loader.classList.add('loader-hidden');
+            }, 300); // Small delay for smooth feel
+        });
+    </script>
+</body>
+
+</html>

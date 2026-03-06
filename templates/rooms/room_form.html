@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}{% if room %}Edit Room{% else %}New Room{% endif %} - Dormitory{% endblock %}
+{% block page_title %}{% if room %}Edit Room {{ room.room_number }}{% else %}Add New Room{% endif %}{% endblock %}
+
+{% block page_subtitle %}Manage room details, pricing, and occupancy limits.{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto" data-aos="fade-up">
+    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 overflow-hidden">
+        
+        <div class="p-6 md:p-8">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                    <i class="fa-solid fa-bed"></i>
+                </div>
+                {% if room %}Edit Room Information{% else %}Room Information{% endif %}
+            </h2>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-6" x-data="{ photoPreview: '{% if room.room_image %}{{ room.room_image.url }}{% endif %}' }">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Room Image -->
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide">Room Photo</label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-200 dark:border-gray-700 border-dashed rounded-2xl hover:border-primary-500 dark:hover:border-primary-500 transition-colors relative h-48 overflow-hidden">
+                            <template x-if="photoPreview">
+                                <img :src="photoPreview" class="absolute inset-0 w-full h-full object-cover">
+                            </template>
+                            <div class="space-y-1 text-center" x-show="!photoPreview">
+                                <i class="fa-solid fa-image text-slate-400 text-3xl mb-2"></i>
+                                <div class="flex text-sm text-slate-600 dark:text-gray-400">
+                                    <label for="room_image" class="relative cursor-pointer bg-white dark:bg-gray-900 rounded-md font-bold text-primary-600 hover:text-primary-500 focus-within:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                                        <span>Upload a photo</span>
+                                        <input id="room_image" name="room_image" type="file" class="sr-only" accept="image/*"
+                                            @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => photoPreview = e.target.result; reader.readAsDataURL(file); }">
+                                    </label>
+                                    <p class="pl-1 text-slate-500">or drag and drop</p>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-gray-500">PNG, JPG, GIF up to 5MB</p>
+                            </div>
+                            <!-- Change button when preview exists -->
+                            <template x-if="photoPreview">
+                                <div class="absolute bottom-3 right-3 flex gap-2">
+                                    <label for="room_image_change" class="px-3 py-1.5 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border border-slate-200 dark:border-gray-700 rounded-lg text-xs font-bold text-slate-700 dark:text-gray-200 cursor-pointer hover:bg-white transition shadow-lg">
+                                        <i class="fa-solid fa-camera mr-1"></i> Change
+                                        <input id="room_image_change" name="room_image" type="file" class="sr-only" accept="image/*"
+                                            @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => photoPreview = e.target.result; reader.readAsDataURL(file); }">
+                                    </label>
+                                    <button type="button" @click="photoPreview = null; document.getElementById('room_image').value = '';" class="px-3 py-1.5 bg-red-500/90 backdrop-blur-sm text-white rounded-lg text-xs font-bold transition shadow-lg hover:bg-red-600">
+                                        <i class="fa-solid fa-trash-can mr-1"></i> Remove
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <!-- Room Number -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide">Room Number <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-door-closed"></i>
+                            </div>
+                            <input type="text" name="room_number" value="{{ room.room_number|default_if_none:'' }}" required
+                                class="block w-full pl-10 pr-4 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors shadow-sm"
+                                placeholder="e.g. A101">
+                        </div>
+                    </div>
+
+                    <!-- Building -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide">Building <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+                            <input type="text" name="building" value="{{ room.building|default_if_none:'' }}" required
+                                class="block w-full pl-10 pr-4 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors shadow-sm"
+                                placeholder="e.g. Block A">
+                        </div>
+                    </div>
+
+                    <!-- Capacity -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide">Capacity <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <input type="number" name="capacity" min="1" value="{{ room.capacity|default_if_none:'' }}" required
+                                class="block w-full pl-10 pr-4 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors shadow-sm"
+                                placeholder="Number of beds">
+                        </div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide">Monthly Price (₫) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-money-bill"></i>
+                            </div>
+                            <input type="number" step="0.01" name="price" min="0" value="{{ room.price|default_if_none:'' }}" required
+                                class="block w-full pl-10 pr-4 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors shadow-sm"
+                                placeholder="Amount in VND">
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wide">Status <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <select name="status" class="block w-full px-4 py-2.5 text-sm font-medium text-slate-900 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:text-white cursor-pointer shadow-sm">
+                                {% if room %}
+                                    {% for value, label in room.STATUS_CHOICES %}
+                                        <option value="{{ value }}" {% if room.status == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="available">Available (Còn trống)</option>
+                                    <option value="full">Full (Đầy)</option>
+                                    <option value="maintenance">Maintenance (Đang bảo trì)</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 mt-6 border-t border-slate-100 dark:border-gray-800 flex items-center justify-end gap-3">
+                    <a href="{% url 'rooms:room_list' %}" class="px-5 py-2.5 text-sm font-bold text-slate-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-slate-300 dark:border-gray-600 rounded-xl shadow-sm hover:bg-slate-50 dark:hover:bg-gray-700 transition">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2.5 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 border border-transparent rounded-xl shadow-sm shadow-primary-500/30 transition">
+                        Save Room
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

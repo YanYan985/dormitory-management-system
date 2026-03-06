@@ -1,0 +1,41 @@
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #e5e7eb;
+  gap: 0.35rem;
+  font-weight: 500;
+  transition: background 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+.sidebar-link .icon {
+  width: 1.25rem;
+  display: inline-flex;
+  justify-content: center;
+}
+.sidebar-link:hover {
+  background: rgba(148, 163, 184, 0.16);
+  color: #ffffff;
+  transform: translateX(1px);
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #e5e7eb;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, rgba(249, 250, 251, 0.7), transparent);
+  animation: shimmer 1.3s infinite;
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}

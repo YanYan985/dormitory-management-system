@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in to Dormitory{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center p-4">
+    <div class="max-w-md w-full" data-aos="zoom-in" data-aos-duration="500">
+        <!-- Logo Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-600 text-white font-bold text-xl shadow-lg shadow-primary-500/30 mb-4">
+                D
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Welcome back</h2>
+            <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">Sign in to manage rooms, students, and payments.</p>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-black/50 border border-slate-100 dark:border-gray-800 p-8">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="p-4 rounded-xl bg-red-50 text-red-600 text-sm font-medium border border-red-100 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                    <div>{{ form.non_field_errors|striptags }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Floating Input: Username -->
+                <div class="relative z-0 w-full group">
+                    <input type="text" name="username" id="id_username" class="block py-2.5 px-0 w-full text-sm text-slate-900 bg-transparent border-0 border-b-2 border-slate-300 appearance-none dark:text-white dark:border-gray-600 dark:focus:border-primary-500 focus:outline-none focus:ring-0 focus:border-primary-600 peer transition-colors" placeholder=" " required />
+                    <label for="id_username" class="peer-focus:font-medium absolute text-sm text-slate-500 dark:text-gray-400 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-primary-600 peer-focus:dark:text-primary-500 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Username</label>
+                </div>
+
+                <!-- Floating Input: Password -->
+                <div class="relative z-0 w-full group">
+                    <input type="password" name="password" id="id_password" class="block py-2.5 px-0 w-full text-sm text-slate-900 bg-transparent border-0 border-b-2 border-slate-300 appearance-none dark:text-white dark:border-gray-600 dark:focus:border-primary-500 focus:outline-none focus:ring-0 focus:border-primary-600 peer transition-colors" placeholder=" " required />
+                    <label for="id_password" class="peer-focus:font-medium absolute text-sm text-slate-500 dark:text-gray-400 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-primary-600 peer-focus:dark:text-primary-500 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Password</label>
+                </div>
+
+                <div class="flex items-center justify-between mt-4">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-slate-300 rounded bg-slate-50 dark:bg-gray-800 dark:border-gray-600">
+                        <label for="remember-me" class="ml-2 block text-sm text-slate-600 dark:text-gray-300">
+                            Remember me
+                        </label>
+                    </div>
+                    <div class="text-sm">
+                        <a href="{% url 'password_reset' %}" class="font-medium text-primary-600 hover:text-primary-500 transition-colors">Forgot password?</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl shadow-sm shadow-primary-500/30 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors mt-6">
+                    Sign in
+                </button>
+            </form>
+
+            <div class="mt-8 relative">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="w-full border-t border-slate-200 dark:border-gray-700"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-2 bg-white dark:bg-gray-900 text-slate-500">Don't have an account?</span>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <a href="{% url 'users:register' %}" class="w-full flex justify-center py-2.5 px-4 border border-slate-300 dark:border-gray-600 rounded-xl shadow-sm text-sm font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-slate-50 dark:hover:bg-gray-700 focus:outline-none transition-colors">
+                    Create an account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Xóa phòng{% endblock %}
+
+{% block content %}
+<h2>Xóa phòng</h2>
+<p>Bạn có chắc chắn muốn xóa phòng {{ room }} không?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a href="{% url 'rooms:room_admin_list' %}" class="btn btn-secondary">Hủy</a>
+</form>
+{% endblock %}
+

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Students - Dormitory{% endblock %}
+{% block page_title %}Students Directory{% endblock %}
+{% block page_subtitle %}Search, manage and organize all student records{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4" data-aos="fade-down">
+  <!-- Search/Filter -->
+  <form method="get" class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+    <div class="relative group flex-1 md:flex-none">
+      <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 group-focus-within:text-primary-500 transition-colors">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <input type="text" name="q" value="{{ request.GET.q }}"
+             class="block w-full md:w-64 pl-10 pr-4 py-2 text-sm font-medium text-slate-900 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 dark:text-white dark:placeholder-gray-400 transition-shadow shadow-sm"
+             placeholder="Search by name, ID...">
+      
+      {% if request.GET.q %}
+      <a href="?" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-gray-300">
+        <i class="fa-solid fa-xmark"></i>
+      </a>
+      {% endif %}
+    </div>
+    
+    <button type="submit" class="hidden md:flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 hover:bg-slate-50 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-200 text-sm font-medium border border-slate-200 dark:border-gray-700 rounded-xl transition-colors shadow-sm focus:ring-2 focus:ring-primary-500">
+      <i class="fa-solid fa-filter"></i> Filter
+    </button>
+  </form>
+
+  <!-- Add Student Button -->
+  <a href="{% url 'students:student_create' %}" class="flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-primary-500/30">
+    <i class="fa-solid fa-user-plus"></i> Add Student
+  </a>
+</div>
+
+<!-- Table Card -->
+<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+  <div class="overflow-x-auto relative min-h-[400px]">
+    <table class="w-full text-sm text-left align-middle border-collapse">
+      <thead class="text-xs uppercase text-slate-500 dark:text-gray-400 bg-slate-50/80 dark:bg-gray-800/80 backdrop-blur-md sticky top-0 z-10 border-b border-slate-200 dark:border-gray-700">
+        <tr>
+          <th scope="col" class="px-6 py-4 font-semibold w-12 rounded-tl-2xl">
+            <input type="checkbox" class="w-4 h-4 text-primary-600 bg-white dark:bg-gray-700 border-slate-300 dark:border-gray-600 rounded focus:ring-primary-500">
+          </th>
+          <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Student Profile</th>
+          <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Student ID</th>
+          <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Contact</th>
+          <th scope="col" class="px-6 py-4 font-semibold tracking-wider">Room Allocation</th>
+          <th scope="col" class="px-6 py-4 font-semibold tracking-wider text-right rounded-tr-2xl">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-gray-800">
+      {% for student in page_obj %}
+        <tr class="hover:bg-slate-50/50 dark:hover:bg-gray-800/30 transition-colors group">
+          <td class="px-6 py-4">
+            <input type="checkbox" class="w-4 h-4 text-primary-600 bg-white dark:bg-gray-700 border-slate-300 dark:border-gray-600 rounded focus:ring-primary-500">
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full bg-slate-100 dark:bg-gray-800 flex items-center justify-center text-slate-400 overflow-hidden border border-slate-200 dark:border-gray-700 shadow-sm shrink-0">
+                {% if student.avatar %}
+                  <img src="{{ student.avatar.url }}" class="w-full h-full object-cover" onerror="this.src='{% if student.gender == 'female' %}{% static 'images/defaults/default_avatar_female.png' %}{% else %}{% static 'images/defaults/default_avatar_male.png' %}{% endif %}';">
+                {% else %}
+                  <img src="{% if student.gender == 'female' %}{% static 'images/defaults/default_avatar_female.png' %}{% else %}{% static 'images/defaults/default_avatar_male.png' %}{% endif %}" class="w-full h-full object-cover">
+                {% endif %}
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 dark:text-white">{{ student.name }}</div>
+                <div class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Enrolled</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 border border-slate-200 dark:border-gray-700">
+              #{{ student.student_code }}
+            </span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-slate-600 dark:text-gray-400">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-phone text-xs opacity-50"></i>
+              <span>{{ student.phone }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            {% if student.current_room %}
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-xs shadow-sm">
+                <i class="fa-solid fa-bed text-[10px]"></i>
+              </span>
+              <span class="font-semibold text-slate-700 dark:text-gray-300">{{ student.current_room }}</span>
+            </div>
+            {% else %}
+            <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50">
+              Unassigned
+            </span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <a href="{% url 'students:student_update' student.pk %}" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-white dark:bg-gray-800 text-slate-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 dark:hover:text-primary-400 border border-slate-200 dark:border-gray-700 shadow-sm transition-colors tooltip" title="Edit">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </a>
+              <button type="button" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-white dark:bg-gray-800 text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 dark:hover:text-red-400 border border-slate-200 dark:border-gray-700 shadow-sm transition-colors tooltip" title="Delete">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="px-6 py-12 text-center">
+            <div class="flex flex-col items-center justify-center">
+              <div class="w-16 h-16 bg-slate-50 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4 border border-slate-100 dark:border-gray-700 shadow-sm">
+                <i class="fa-solid fa-graduation-cap text-2xl text-slate-400"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">No students found</h3>
+              <p class="text-sm text-slate-500 dark:text-gray-400">Try adjusting your search query or add a new student.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="px-6 py-4 border-t border-slate-200 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-800/30 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="text-xs text-slate-500 dark:text-gray-400 font-medium tracking-wide">
+      Showing page <span class="font-bold text-slate-900 dark:text-white">{{ page_obj.number }}</span> of <span class="font-bold text-slate-900 dark:text-white">{{ page_obj.paginator.num_pages|default:1 }}</span>
+    </div>
+    
+    <div class="flex items-center gap-2">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-3 py-1.5 min-w-[5rem] text-center text-xs font-semibold text-slate-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-600 rounded-lg hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors shadow-sm">
+          Previous
+        </a>
+      {% else %}
+        <span class="px-3 py-1.5 min-w-[5rem] text-center text-xs font-semibold text-slate-400 dark:text-gray-600 bg-slate-50 dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg opacity-50 cursor-not-allowed">
+          Previous
+        </span>
+      {% endif %}
+      
+      <!-- Page numbers (simple) -->
+      <div class="hidden sm:flex gap-1">
+        <span class="px-3 py-1.5 text-xs font-bold text-white bg-primary-600 rounded-lg shadow border border-primary-600">
+          {{ page_obj.number }}
+        </span>
+        <!-- Could add full pagination logic here later -->
+      </div>
+      
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-3 py-1.5 min-w-[5rem] text-center text-xs font-semibold text-slate-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-600 rounded-lg hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors shadow-sm">
+          Next
+        </a>
+      {% else %}
+        <span class="px-3 py-1.5 min-w-[5rem] text-center text-xs font-semibold text-slate-400 dark:text-gray-600 bg-slate-50 dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg opacity-50 cursor-not-allowed">
+          Next
+        </span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

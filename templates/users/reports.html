@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Dormitory{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block page_subtitle %}View detailed system reports and export data{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Overview Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4" data-aos="fade-down">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 relative overflow-hidden group hover:border-primary-500 transition-colors">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-indigo-50 to-primary-50 dark:from-indigo-900/10 dark:to-primary-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                    <i class="fa-solid fa-users text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500 dark:text-gray-400">Total Residents</h3>
+                    <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">{{ stats.total_residents }}</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>Active members</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 relative overflow-hidden group hover:border-emerald-500 transition-colors">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/10 dark:to-teal-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <i class="fa-solid fa-bed text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500 dark:text-gray-400">Occupancy Rate</h3>
+                    <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">{{ stats.occupancy_rate }}%</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Across all buildings</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 relative overflow-hidden group hover:border-amber-500 transition-colors">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                    <i class="fa-solid fa-money-bill-wave text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500 dark:text-gray-400">Total Revenue</h3>
+                    <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">{{ stats.total_revenue|floatformat:0 }}₫</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Paid transactions</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 p-5 relative overflow-hidden group hover:border-red-500 transition-colors">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-red-50 to-pink-50 dark:from-red-900/10 dark:to-pink-900/10 rounded-full opacity-50 group-hover:scale-110 transition-transform"></div>
+            <div class="relative z-10 flex flex-col justify-between h-full space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400">
+                    <i class="fa-solid fa-clock text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500 dark:text-gray-400">Unpaid Invoices</h3>
+                    <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">{{ stats.pending_payments }}</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Needs follow-up</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Data Table -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 overflow-hidden" data-aos="fade-up" data-aos-delay="100" x-data="{ showGenModal: false }">
+        <div class="px-6 py-5 border-b border-slate-200 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Generated Reports Library</h2>
+                <p class="text-sm text-slate-500 dark:text-gray-400">Download and view historical data exports.</p>
+            </div>
+            
+            <button @click="showGenModal = true" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm shadow-primary-500/30 transition-colors">
+                <i class="fa-solid fa-plus text-xs"></i> Generate New Report
+            </button>
+        </div>
+
+        <!-- Report Generation Modal -->
+        <div x-show="showGenModal" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+             style="display: none;">
+            <div @click.away="showGenModal = false" class="bg-white dark:bg-gray-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-gray-800 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 dark:border-gray-800 flex items-center justify-between bg-slate-50/50 dark:bg-gray-800/50">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Generate Excel Report</h3>
+                    <button @click="showGenModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-sm text-slate-500 dark:text-gray-400">Select the type of report you want to generate. The data will be calculated in real-time and downloaded instantly.</p>
+                    
+                    <div class="grid grid-cols-1 gap-3">
+                        <a href="{% url 'users:export_excel_report' %}?type=students" @click="showGenModal = false" class="group flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-gray-800 hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                                <i class="fa-solid fa-users-line"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white">Resident Roster</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400">All student data and room assignments</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right ml-auto text-slate-300 group-hover:text-primary-500 transition-colors"></i>
+                        </a>
+                        
+                        <a href="{% url 'users:export_excel_report' %}?type=payments" @click="showGenModal = false" class="group flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-gray-800 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-all">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white">Financial Summary</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400">Revenue, pending invoices, and history</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right ml-auto text-slate-300 group-hover:text-emerald-500 transition-colors"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 dark:bg-gray-800/30 flex justify-end">
+                    <button @click="showGenModal = false" class="px-5 py-2 text-sm font-bold text-slate-600 dark:text-gray-300 hover:text-slate-900 transition-colors">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left align-middle border-collapse">
+                <thead class="text-xs uppercase text-slate-500 dark:text-gray-400 bg-slate-50/80 dark:bg-gray-800/80 backdrop-blur-md">
+                    <tr>
+                        <th class="px-6 py-4 font-semibold tracking-wider">Report Name</th>
+                        <th class="px-6 py-4 font-semibold tracking-wider">Type</th>
+                        <th class="px-6 py-4 font-semibold tracking-wider">Date Generated</th>
+                        <th class="px-6 py-4 font-semibold tracking-wider text-right">Download</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-gray-800">
+                    <tr class="hover:bg-slate-50/50 dark:hover:bg-gray-800/30 transition-colors group">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </div>
+                                <span class="font-bold text-slate-900 dark:text-white">Monthly Revenue Report - Feb 2026</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-500 dark:text-gray-400">Financial</td>
+                        <td class="px-6 py-4 text-slate-500 dark:text-gray-400">Mar 01, 2026</td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="{% url 'users:export_excel_report' %}?type=payments" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-white dark:bg-gray-800 text-slate-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 shadow-sm border border-slate-200 dark:border-gray-700 transition-colors">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/50 dark:hover:bg-gray-800/30 transition-colors group">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                </div>
+                                <span class="font-bold text-slate-900 dark:text-white">Student Roster Export</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-500 dark:text-gray-400">Demographics</td>
+                        <td class="px-6 py-4 text-slate-500 dark:text-gray-400">Feb 15, 2026</td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="{% url 'users:export_excel_report' %}?type=students" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-white dark:bg-gray-800 text-slate-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 shadow-sm border border-slate-200 dark:border-gray-700 transition-colors">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

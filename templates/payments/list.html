@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Payments - Dormitory{% endblock %}
+{% block page_title %}Financial Overview{% endblock %}
+{% block page_subtitle %}Track and manage all student rent payments and transactions{% endblock %}
+
+{% block content %}
+<!-- Metrics Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" data-aos="fade-down">
+  <div class="bg-white dark:bg-gray-900 rounded-xl p-4 border border-slate-200 dark:border-gray-800 shadow-sm flex items-center justify-between">
+    <div>
+      <p class="text-[10px] uppercase font-bold text-slate-400 mb-1">Total Collected This Month</p>
+      <p class="text-xl font-extrabold text-slate-900 dark:text-white">125.5M ₫</p>
+    </div>
+    <div class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+      <i class="fa-solid fa-coins"></i>
+    </div>
+  </div>
+  <div class="bg-white dark:bg-gray-900 rounded-xl p-4 border border-slate-200 dark:border-gray-800 shadow-sm flex items-center justify-between">
+    <div>
+      <p class="text-[10px] uppercase font-bold text-slate-400 mb-1">Pending Payments</p>
+      <p class="text-xl font-extrabold text-slate-900 dark:text-white">14</p>
+    </div>
+    <div class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+      <i class="fa-regular fa-clock"></i>
+    </div>
+  </div>
+  <div class="bg-white dark:bg-gray-900 rounded-xl p-4 border border-slate-200 dark:border-gray-800 shadow-sm flex items-center justify-between">
+    <div>
+      <p class="text-[10px] uppercase font-bold text-slate-400 mb-1">Overdue Accounts</p>
+      <p class="text-xl font-extrabold text-slate-900 dark:text-white">3</p>
+    </div>
+    <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 flex items-center justify-center">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+  </div>
+</div>
+
+<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-800 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+  
+  <!-- Toolbar -->
+  <div class="px-6 py-4 border-b border-slate-200 dark:border-gray-800 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50 dark:bg-gray-800/20">
+    <div class="flex items-center gap-2">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">Transaction History</h2>
+      <span class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-gray-700 text-slate-600 dark:text-gray-300 text-[10px] font-bold">{{ payments|length }}</span>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <!-- Search -->
+      <div class="relative group">
+        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </div>
+        <input type="text" 
+               class="block w-full sm:w-56 pl-9 pr-3 py-1.5 text-sm font-medium text-slate-900 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 shadow-sm"
+               placeholder="Search reference...">
+      </div>
+      
+      <!-- Export -->
+      <button class="hidden sm:flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg shadow-sm hover:bg-slate-50 border-gray-700 transition">
+        <i class="fa-solid fa-download text-xs"></i> Export
+      </button>
+
+      <!-- Make Payment -->
+      {% if user.role == 'admin' %}
+      <a href="{% url 'payments:payment_create' %}" class="flex items-center gap-2 px-3 py-1.5 text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 border border-transparent rounded-lg shadow-sm transition">
+        <i class="fa-solid fa-plus text-xs"></i> New
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="overflow-x-auto relative min-h-[300px]">
+    <table class="w-full text-sm text-left align-middle border-collapse">
+      <thead class="text-[10px] uppercase font-bold text-slate-400 dark:text-gray-500 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 tracking-wider">
+        <tr>
+          <th class="px-6 py-4 w-12"><input type="checkbox" class="rounded text-primary-600"></th>
+          <th class="px-6 py-4">Transaction Details</th>
+          <th class="px-6 py-4">Amount</th>
+          <th class="px-6 py-4">Date & Time</th>
+          <th class="px-6 py-4">Status</th>
+          <th class="px-6 py-4 text-right">Receipt</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-gray-800/80">
+      {% for payment in payments %}
+        <tr class="hover:bg-slate-50/70 dark:hover:bg-gray-800/40 transition-colors group">
+          <td class="px-6 py-4"><input type="checkbox" class="rounded border-slate-300 text-primary-600"></td>
+          <td class="px-6 py-4">
+            <div class="flex flex-col">
+              <span class="font-bold text-slate-900 dark:text-white">{{ payment.student.name }}</span>
+              <span class="text-xs text-slate-500 dark:text-gray-400 mt-0.5 flex items-center gap-1">
+                Room {{ payment.student.current_room.room_number|default:"Unassigned" }}
+              </span>
+            </div>
+          </td>
+          <td class="px-6 py-4">
+            <span class="font-mono font-medium text-slate-700 dark:text-gray-300">{{ payment.amount }} ₫</span>
+          </td>
+          <td class="px-6 py-4">
+            <div class="flex flex-col">
+              <span class="text-slate-700 dark:text-gray-300">{{ payment.payment_date|date:"M d, Y" }}</span>
+              <span class="text-xs text-slate-400 dark:text-gray-500">{{ payment.payment_date|date:"h:i A" }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4">
+            {% if payment.status == 'paid' %}
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 tracking-wide">Paid</span>
+              </div>
+            {% elif payment.status == 'unpaid' %}
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                <span class="text-[10px] font-bold uppercase text-red-700 dark:text-red-400 tracking-wide">Overdue</span>
+              </div>
+            {% else %}
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 tracking-wide">Pending</span>
+              </div>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4 text-right">
+            <div class="flex items-center justify-end gap-2">
+              {% if user.role == 'admin' and payment.status == 'pending' %}
+              <a href="{% url 'payments:verify_payment' payment.pk %}" class="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm tooltip" title="Verify Payment">
+                <i class="fa-solid fa-check text-xs"></i>
+              </a>
+              {% endif %}
+              
+              {% if user.role == 'student' and payment.status == 'pending' %}
+              <a href="{% url 'payments:create_vnpay_payment' payment.pk %}" class="px-3 py-1 text-[10px] font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-credit-card"></i> Pay VNPay
+              </a>
+              {% endif %}
+
+              <button class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-primary-600 transition-all p-1.5 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg">
+                <i class="fa-solid fa-file-invoice flex items-center justify-center"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="px-6 py-10 text-center">
+            <div class="flex flex-col items-center justify-center">
+              <div class="w-12 h-12 bg-slate-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-3 text-slate-400">
+                <i class="fa-solid fa-receipt text-xl"></i>
+              </div>
+              <h3 class="text-sm font-bold text-slate-800 dark:text-white">No payments found</h3>
+              <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">There are no payment records to display.</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
